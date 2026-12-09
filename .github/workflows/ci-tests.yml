@@ -10,12 +10,17 @@ on:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    # Pinned instead of ubuntu-latest: OTP builds from builds.hex.pm are made
+    # per image, and ubuntu-26.04 (the current ubuntu-latest) has none for
+    # OTP 25, the documented minimum. ubuntu-24.04 has OTP 24.3 through 29.
+    runs-on: ubuntu-24.04
     name: OTP ${{matrix.otp}} / Elixir ${{matrix.elixir}}
     strategy:
       fail-fast: false
       matrix:
         include:
+          - elixir: "1.18"
+            otp: "25"
           - elixir: "1.18"
             otp: "26"
           - elixir: "1.18"
@@ -39,23 +44,24 @@ jobs:
     name: Static analysis
     steps:
       - uses: actions/checkout@v7
-      - name: Set mix.lock file hash
-        run: |
-          mix_hash="${{ hashFiles(format('{0}{1}', github.workspace, '/mix.lock')) }}"
-          echo "mix_hash=$mix_hash" >> $GITHUB_ENV
+      # Static analysis runs on the exact toolchain from .tool-versions,
+      # the same one used for local development.
+      - uses: erlef/setup-beam@v1
+        with:
+          version-file: .tool-versions
+          version-type: strict
+      # The PLT file names contain the OTP/Elixir versions, so both the key
+      # and the fallback are scoped to .tool-versions: a mix.lock change
+      # restores PLTs built on the same toolchain, while a toolchain bump
+      # starts from scratch instead of carrying old PLTs into the new cache.
       - name: Cache PLT files
         uses: actions/cache@v6
         with:
           path: |
             _build/dev/*.plt
             _build/dev/*.plt.hash
-          key: plt-cache-${{ env.mix_hash }}
+          key: plt-${{ runner.os }}-${{ hashFiles('.tool-versions') }}-${{ hashFiles('mix.lock') }}
           restore-keys: |
-            plt-cache-
-      - name: Run dialyzer
-        uses: erlef/setup-beam@v1
-        with:
-          otp-version: "29"
-          elixir-version: "1.20"
-      - run: mix do deps.get, compile
+            plt-${{ runner.os }}-${{ hashFiles('.tool-versions') }}-
+      - run: mix do deps.get + compile
       - run: mix check

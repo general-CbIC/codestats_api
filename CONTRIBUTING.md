@@ -121,3 +121,13 @@ Please format your code with `mix format` or your editor and follow
 [this style guide](https://github.com/christopheradams/elixir_style_guide).
 
 All contributed code must be documented and functions must have typespecs. In general, take your inspiration from the existing code.
+
+## Updating dependencies
+
+CodestatsAPI is a library, so `mix.lock` is not published to Hex: users resolve the requirements from `mix.exs` together with their own dependencies.
+
+- A dependency update is usually a `mix.lock` change (`mix hex.outdated --all`, then `mix deps.update --all`). Do not narrow requirements in `mix.exs` without a reason (a new API the code needs, a security fix); when you do, write the reason in `CHANGELOG.md`.
+- The minimum supported versions (Elixir 1.18, OTP 25, see the requirements table in the README) are raised only on purpose, together with the README, `elixir:` in `mix.exs` and the CHANGELOG.
+- The CI test matrix covers the minimum versions as well as the latest ones: add new Elixir/OTP versions, do not replace old ones. The test job is pinned to `ubuntu-24.04` because OTP builds for `setup-beam` are made per Ubuntu image and newer images have no OTP 25.
+- `.tool-versions` holds the toolchain for local development and the static analysis CI job. The dialyzer PLT cache key includes its hash, so a toolchain bump rebuilds the PLT.
+- Before opening a pull request, run `mix check --no-retry` and `mix docs --warnings-as-errors`. `mix check` already includes `mix hex.audit`. Plain `mix check` after a failed run re-runs only the failed tools, so use `--no-retry` for a full run.
