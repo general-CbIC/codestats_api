@@ -14,13 +14,18 @@ defmodule CodestatsAPI.MixProject do
       package: package(),
       start_permanent: Mix.env() == :prod,
       source_url: "https://github.com/general-CbIC/codestats_api",
-      preferred_cli_env: [
+      version: "0.3.0"
+    ]
+  end
+
+  def cli do
+    [
+      preferred_envs: [
         vcr: :test,
         "vcr.delete": :test,
         "vcr.check": :test,
         "vcr.show": :test
-      ],
-      version: "0.3.0"
+      ]
     ]
   end
 
