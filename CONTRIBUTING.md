@@ -130,4 +130,4 @@ CodestatsAPI is a library, so `mix.lock` is not published to Hex: users resolve 
 - The minimum supported versions (Elixir 1.18, OTP 25, see the requirements table in the README) are raised only on purpose, together with the README, `elixir:` in `mix.exs` and the CHANGELOG.
 - The CI test matrix covers the minimum versions as well as the latest ones: add new Elixir/OTP versions, do not replace old ones. The test job is pinned to `ubuntu-24.04` because OTP builds for `setup-beam` are made per Ubuntu image and newer images have no OTP 25.
 - `.tool-versions` holds the toolchain for local development and the static analysis CI job. The dialyzer PLT cache key includes its hash, so a toolchain bump rebuilds the PLT.
-- Before opening a pull request, run `mix check` and `mix hex.audit`.
+- Before opening a pull request, run `mix check --no-retry` and `mix docs --warnings-as-errors`. `mix check` already includes `mix hex.audit`. Plain `mix check` after a failed run re-runs only the failed tools, so use `--no-retry` for a full run.
